@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cozy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 Annual Journal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <section id="stage-hero" class="entry-stage">
+    <div class="hero-content">
+      <h1 class="hero-year" data-year="2027">2027</h1>
+      <button id="begin-journey-btn" class="journey-btn" type="button">
+        let us begin this journey--&gt;
+      </button>
+    </div>
+  </section>
+
+  <section id="stage-auth" class="auth-stage hidden">
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button id="tab-login" class="active" type="button">Log In</button>
+        <button id="tab-signup" type="button">Sign Up</button>
+      </div>
+      <form id="auth-form">
+        <div id="name-field" class="hidden">
+          <label>Name</label>
+          <input type="text" id="auth-name" placeholder="Your display name" />
+        </div>
+        <label>Email</label>
+        <input type="email" id="auth-email" required placeholder="you@example.com" />
+        <label>Password</label>
+        <input type="password" id="auth-password" required minlength="6" placeholder="••••••••" />
+        <p id="auth-error" class="error-text"></p>
+        <button type="submit" class="primary-btn" id="auth-submit">Continue</button>
+      </form>
+    </div>
+  </section>
+
+  <div id="stage-journal" class="journal-shell hidden">
+    <header class="topbar">
+      <div class="brand-mini">2027 Journal</div>
+      <div class="topbar-actions">
+        <select id="theme-select" aria-label="Theme">
+          <option value="cozy">Cozy</option>
+          <option value="night">Night</option>
+          <option value="summer_warm">Summer Warm</option>
+        </select>
+        <button id="add-note-page-btn" class="ghost-btn" type="button">+ Note Page</button>
+        <button id="open-create-tracker-btn" class="primary-btn" type="button">+ New Tracker</button>
+        <button id="open-settings-btn" class="ghost-btn" type="button">Settings</button>
+        <button id="open-feedback-btn" class="ghost-btn" type="button">Feedback</button>
+        <a id="kofi-link" class="kofi-btn" href="https://ko-fi.com/afnandriai" target="_blank" rel="noopener noreferrer">
+        ☕ Support on Ko-fi
+        </a>
+        <button id="open-notif-btn" class="ghost-btn notif-btn" type="button">
+          🔔 <span id="notif-badge" class="badge hidden">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="book-stage">
+      <article class="book-page">
+        <div class="page-meta">
+          <span id="page-indicator">Page 1</span>
+          <div class="page-jumps">
+            <button type="button" class="chip-btn" id="jump-goals-btn">Goals</button>
+            <button type="button" class="chip-btn" id="jump-trackers-btn">Trackers</button>
+            <button type="button" class="chip-btn" id="jump-notes-btn">Notes</button>
+          </div>
+        </div>
+
+        <div id="book-page-content"></div>
+
+        <footer class="book-nav">
+          <button id="prev-page-btn" class="arrow-btn" type="button" aria-label="Previous page">← Previous Page</button>
+          <button id="next-page-btn" class="arrow-btn" type="button" aria-label="Next page">Next Page →</button>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <!-- Create / Edit Tracker Modal -->
+  <dialog id="tracker-modal" class="modal">
+    <form id="tracker-form" method="dialog">
+      <h3 id="tracker-modal-title">Create Custom Pixel Tracker</h3>
+      <label>Tracker Name</label>
+      <input type="text" id="tracker-name" required placeholder="e.g., Mood & Energy, Gym, Reading" />
+      <label>Diagram Style</label>
+      <select id="tracker-chart-type">
+        <option value="pie">Pie Chart</option>
+        <option value="bar">Horizontal Bar</option>
+        <option value="area">Overlapping Area</option>
+        <option value="radar">Radar</option>
+        <option value="line">Multi-Line</option>
+      </select>
+      <div id="options-builder"></div>
+      <button type="button" id="add-option-btn" class="ghost-btn">+ Add Color Option</button>
+      <div class="modal-actions">
+        <button type="button" class="ghost-btn close-modal">Cancel</button>
+        <button type="submit" class="primary-btn">Save Tracker</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Prompt when flipping past the last tracker -->
+  <dialog id="next-page-prompt-modal" class="modal">
+    <div class="modal-body">
+      <h3>No More Trackers on the Next Page</h3>
+      <p style="color:var(--muted);">Would you like to add a new pixel tracker page or open a blank note page?</p>
+      <div class="modal-actions">
+        <button type="button" class="ghost-btn close-modal">Stay Here</button>
+        <button type="button" id="prompt-add-note-btn" class="ghost-btn">+ Note Page</button>
+        <button type="button" id="prompt-add-tracker-btn" class="primary-btn">+ New Tracker</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="settings-modal" class="modal">
+    <form id="settings-form" method="dialog">
+      <h3>Account Settings</h3>
+      <label>Display Name</label>
+      <input type="text" id="settings-name" required />
+      <div class="modal-actions">
+        <button type="button" id="logout-btn" class="ghost-btn">Log Out</button>
+        <button type="submit" class="primary-btn">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="feedback-modal" class="modal">
+    <form id="feedback-form" method="dialog">
+      <h3>Send Feedback</h3>
+      <select id="feedback-category">
+        <option value="idea">Feature Idea</option>
+        <option value="bug">Bug Report</option>
+        <option value="design">Theme / Design</option>
+      </select>
+      <textarea id="feedback-message" rows="4" required placeholder="Tell me what to improve..."></textarea>
+      <div class="modal-actions">
+        <button type="button" class="ghost-btn close-modal">Close</button>
+        <button type="submit" class="primary-btn">Send</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="notif-modal" class="modal">
+    <div class="modal-body">
+      <h3>Updates & Notifications</h3>
+      <div id="notif-list"></div>
+      <div class="modal-actions">
+        <button type="button" class="primary-btn close-modal">Done</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="pixel-picker" class="pixel-picker hidden" role="dialog" aria-label="Choose tracker option"></div>
+
+  <script src="/static/js/charts.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
